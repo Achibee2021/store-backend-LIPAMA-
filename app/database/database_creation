@@ -1,0 +1,119 @@
+CREATE DATABASE storeDB;
+USE storeDB;
+
+
+#--------------------- CATEGORIES-------------------------------
+CREATE TABLE Categories(
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(255) NOT NULL,
+    description VARCHAR(255),
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+#----------------------SPLLIERS----------------------------------
+CREATE TABLE Suppliers(
+id INT PRIMARY KEY AUTO_INCREMENT,
+name VARCHAR(255) NOT NULL,
+email VARCHAR(255),
+phone VARCHAR(255),
+address VARCHAR(255),
+created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+#---------------------PRODUCTS----------------------------------------
+CREATE TABLE Products (
+id INT PRIMARY KEY AUTO_INCREMENT,
+name VARCHAR(255) NOT NULL,
+barcode VARCHAR(255) NOT NULL UNIQUE,
+price DECIMAL(10,2),
+cost_price DECIMAL(10,2),
+stock_quantity INT DEFAULT 0,
+category_id INT,
+supplier_id INT,
+created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+FOREIGN KEY(category_id) REFERENCES categories(id),
+FOREIGN KEY(supplier_id) REFERENCES suppliers(id)
+ );
+
+#--------------------------USERS-----------------------------------------
+CREATE TABLE Users(
+id INT PRIMARY KEY AUTO_INCREMENT,
+username VARCHAR(255) NOT NULL UNIQUE,
+password_hash VARCHAR(255) NOT NULL,
+role VARCHAR(20) NOT NULL DEFAULT 'EMPLOYEE',
+created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+#-----------------------------CUSTOMERS-----------------------------------
+CREATE TABLE Customers(
+id INT PRIMARY KEY AUTO_INCREMENT,
+name VARCHAR(255) NOT NULL,
+phone VARCHAR(50),
+email VARCHAR(255),
+address TEXT,
+created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+#---------------------------------SALES----------------------------------
+CREATE TABLE Sales(
+id INT PRIMARY KEY AUTO_INCREMENT,
+sale_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+total_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+payment_method VARCHAR(255) NOT NULL,
+user_id INT,
+customer_id INT,
+status VARCHAR (20) DEFAULT 'completed',
+voided_at TIMESTAMP NULL,
+voided_by INT NULL,
+refund_of INT NULL,
+updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+FOREIGN KEY (user_id) REFERENCES users(id),
+FOREIGN KEY (customer_id) REFERENCES customers(id)
+);
+
+#--------------------SALES ITEMS-----------------------------------------
+CREATE TABLE Sales_items(
+id INT PRIMARY KEY AUTO_INCREMENT,
+product_id INT NOT NULL,
+sale_id INT NOT NULL,
+quantity INT NOT NULL,
+unit_price DECIMAL(10,2) NOT NULL,
+total_price DECIMAL(10,2) NOT NULL,
+created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+FOREIGN KEY(sale_id) REFERENCES sales(id) ON DELETE CASCADE,
+FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
+);
+
+#------------------------STOCK MOVEMENT-----------------------------------
+CREATE TABLE stock_movements(
+id INT PRIMARY KEY AUTO_INCREMENT,
+product_id INT NOT NULL,
+quantity INT NOT NULL,
+movement_type ENUM ('IN', 'OUT') NOT NULL,
+note VARCHAR(255),
+created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+
+#----------------------REFUNDS-----------------------------------------------
+CREATE TABLE refunds (
+    id SERIAL PRIMARY KEY,
+    sale_id INT REFERENCES sales(id),
+    cashier_id INT,
+    supervisor_id INT,
+    reason TEXT,
+    total_refund NUMERIC(10,2),
+    created_at TIMESTAMP DEFAULT NOW()
+);
